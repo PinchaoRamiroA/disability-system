@@ -2,6 +2,7 @@ import { apiClient } from '@/lib/api/axios'
 import type { User } from '@/contracts/auth'
 
 export interface UsuarioItem extends User {
+    nombre_rol?: string | null
     ultimo_acceso?: string | null
     updated_at?: string | null
 }

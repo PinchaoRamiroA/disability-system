@@ -106,7 +106,7 @@ export default function UsuariosPage() {
                 u.nombre.toLowerCase().includes(term) ||
                 u.correo.toLowerCase().includes(term) ||
                 u.numero_documento.toLowerCase().includes(term) ||
-                (u.rol?.nombre || '').toLowerCase().includes(term)
+                (u.rol?.nombre || u.nombre_rol || '').toLowerCase().includes(term)
             )
         })
     }, [usuarios, searchTerm, filtroEstado, filtroRol])
