@@ -55,7 +55,7 @@ export default function ConciliacionPage() {
                 limit: 150,
             }),
             getIncapacidades({ limit: 150 }),
-            getUsuarios({ limit: 150 }),
+            getUsuarios({ limit: 100 }),
         ])
             .then(([pagosRes, incRes, usersRes]) => {
                 if (!isMounted) return

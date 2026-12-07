@@ -45,7 +45,7 @@ export default function DashboardPage() {
 
         Promise.all([
             getIncapacidades({ limit: 150 }),
-            getUsuarios({ limit: 150 }),
+            getUsuarios({ limit: 100 }),
             getEstadisticasCartera(),
             getResumenEntidad(),
             getCarteraVencida(),

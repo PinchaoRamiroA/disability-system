@@ -50,7 +50,7 @@ export async function getUsuarios(
     try {
         const cleanParams: Record<string, string | number | boolean> = {
             page: params.page || 1,
-            limit: params.limit || 50,
+            limit: Math.min(Math.max(params.limit || 50, 1), 100),
         }
         if (params.search) cleanParams.search = params.search
         if (params.estado !== undefined) cleanParams.estado = params.estado

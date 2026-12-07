@@ -125,7 +125,7 @@ export default function ReportesPage() {
                     getTipos(),
                     getEstados(),
                     getIncapacidades({ limit: 150 }),
-                    getUsuarios({ limit: 150 }),
+                    getUsuarios({ limit: 100 }),
                 ])
 
             setResumenEjecutivo(resumenRes)
@@ -153,7 +153,7 @@ export default function ReportesPage() {
             getTipos(),
             getEstados(),
             getIncapacidades({ limit: 150 }),
-            getUsuarios({ limit: 150 }),
+            getUsuarios({ limit: 100 }),
         ])
             .then(([resumenRes, entRes, tiposRes, estRes, incRes, usrRes]) => {
                 if (!isMounted) return

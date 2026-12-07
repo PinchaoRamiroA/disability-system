@@ -65,7 +65,7 @@ export default function UsuariosPage() {
         setLoading(true)
         try {
             const [usrRes, rolRes] = await Promise.all([
-                getUsuarios({ limit: 150 }),
+                getUsuarios({ limit: 100 }),
                 getRoles(),
             ])
             setUsuarios(usrRes || [])
@@ -79,7 +79,7 @@ export default function UsuariosPage() {
 
     useEffect(() => {
         let isMounted = true
-        Promise.all([getUsuarios({ limit: 150 }), getRoles()])
+        Promise.all([getUsuarios({ limit: 100 }), getRoles()])
             .then(([usrRes, rolRes]) => {
                 if (!isMounted) return
                 setUsuarios(usrRes || [])
