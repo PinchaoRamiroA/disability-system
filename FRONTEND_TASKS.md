@@ -191,15 +191,15 @@ Sistema de Gestión de Incapacidades (Disability Management System)
 ### 🟣 PRIORIDAD 10 - USUARIOS Y ROLES (Semana 6)
 
 #### 10.1 Gestión de Usuarios
-- [ ] 10.1.1 Crear página /usuarios
-- [ ] 10.1.2 Tabla: nombre, rol, estado, último acceso
-- [ ] 10.1.3 Crear/editar usuario y registro en login
-- [ ] 10.1.4 Bloquear/reset contraseña
+- [x] 10.1.1 Crear página /usuarios
+- [x] 10.1.2 Tabla: nombre, rol, estado, último acceso
+- [x] 10.1.3 Crear/editar usuario y registro en login
+- [x] 10.1.4 Bloquear/reset contraseña
 
 #### 10.2 Roles y Permisos
-- [ ] 10.2.1 Crear página /roles
-- [ ] 10.2.2 Matriz de permisos por módulo (ver, crear, editar, eliminar, aprobar)
-- [ ] 10.2.3 Integrar con el campo "rol.permisos" del login
+- [x] 10.2.1 Crear página /roles
+- [x] 10.2.2 Matriz de permisos por módulo (ver, crear, editar, eliminar, aprobar)
+- [x] 10.2.3 Integrar con el campo "rol.permisos" del login
 
 ---
 
