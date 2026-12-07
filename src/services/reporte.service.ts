@@ -57,7 +57,7 @@ export async function generarReporte(
     payload: GenerarReporteRequest
 ): Promise<ReporteGeneradoResponse> {
     const cleanBody: Record<string, string | number> = {
-        tipo_reporte: payload.tipo_reporte,
+        tipo: payload.tipo_reporte,
     }
     if (payload.fecha_inicio) cleanBody.fecha_inicio = payload.fecha_inicio
     if (payload.fecha_fin) cleanBody.fecha_fin = payload.fecha_fin

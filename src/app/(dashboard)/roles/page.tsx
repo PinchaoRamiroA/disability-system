@@ -76,7 +76,7 @@ export default function RolesPage() {
     }, [])
 
     const selectRol = useCallback((rol: RolItem) => {
-        setSelectedRolId(rol.id)
+        setSelectedRolId(rol.id_rol)
         setEditedNombre(rol.nombre)
         setEditedPermisos(Array.isArray(rol.permisos) ? [...rol.permisos] : [])
     }, [])
@@ -87,7 +87,7 @@ export default function RolesPage() {
             const list = await getRoles()
             setRoles(list)
             if (list.length > 0) {
-                const current = list.find((r) => r.id === selectedRolId) || list[0]
+                const current = list.find((r) => r.id_rol === selectedRolId) || list[0]
                 selectRol(current)
             }
         } catch {
@@ -104,7 +104,7 @@ export default function RolesPage() {
                 if (!isMounted) return
                 setRoles(list)
                 if (list.length > 0) {
-                    setSelectedRolId(list[0].id)
+                    setSelectedRolId(list[0].id_rol)
                     setEditedNombre(list[0].nombre)
                     setEditedPermisos(
                         Array.isArray(list[0].permisos) ? [...list[0].permisos] : []
@@ -122,7 +122,7 @@ export default function RolesPage() {
     }, [])
 
     const selectedRol = useMemo(
-        () => roles.find((r) => r.id === selectedRolId) || null,
+        () => roles.find((r) => r.id_rol === selectedRolId) || null,
         [roles, selectedRolId]
     )
 
@@ -154,13 +154,13 @@ export default function RolesPage() {
         if (!selectedRol) return
         setSaving(true)
         try {
-            const updated = await updateRol(selectedRol.id, {
+            const updated = await updateRol(selectedRol.id_rol, {
                 nombre: editedNombre.trim() || selectedRol.nombre,
                 permisos: editedPermisos,
             })
             setRoles((prev) =>
                 prev.map((r) =>
-                    r.id === selectedRol.id
+                    r.id_rol === selectedRol.id_rol
                         ? { ...r, ...updated, nombre: editedNombre, permisos: editedPermisos }
                         : r
                 )
@@ -200,8 +200,8 @@ export default function RolesPage() {
         if (!selectedRol) return
         setSaving(true)
         try {
-            await deleteRol(selectedRol.id)
-            const remaining = roles.filter((r) => r.id !== selectedRol.id)
+            await deleteRol(selectedRol.id_rol)
+            const remaining = roles.filter((r) => r.id_rol !== selectedRol.id_rol)
             setRoles(remaining)
             if (remaining.length > 0) {
                 selectRol(remaining[0])
@@ -333,10 +333,10 @@ export default function RolesPage() {
                     ) : (
                         <div className="space-y-2">
                             {roles.map((r) => {
-                                const active = r.id === selectedRolId
+                                const active = r.id_rol === selectedRolId
                                 return (
                                     <button
-                                        key={r.id}
+                                        key={r.id_rol}
                                         type="button"
                                         onClick={() => selectRol(r)}
                                         className={`w-full p-3 rounded-xl border text-left transition flex items-center justify-between ${
@@ -353,7 +353,7 @@ export default function RolesPage() {
                                                 {r.permisos?.length || 0} permisos
                                             </div>
                                         </div>
-                                        {currentUserRole?.id === r.id && (
+                                        {currentUserRole?.id_rol === r.id_rol && (
                                             <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
                                                 Tu rol
                                             </span>

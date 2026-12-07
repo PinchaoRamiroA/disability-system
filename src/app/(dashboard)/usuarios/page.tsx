@@ -100,13 +100,13 @@ export default function UsuariosPage() {
         return usuarios.filter((u) => {
             if (filtroEstado === 'activos' && !u.estado) return false
             if (filtroEstado === 'bloqueados' && u.estado) return false
-            if (filtroRol && String(u.rol?.id) !== filtroRol) return false
+            if (filtroRol && String(u.rol?.id_rol) !== filtroRol) return false
             if (!term) return true
             return (
                 u.nombre.toLowerCase().includes(term) ||
                 u.correo.toLowerCase().includes(term) ||
                 u.numero_documento.toLowerCase().includes(term) ||
-                (u.rol?.nombre || u.nombre_rol || '').toLowerCase().includes(term)
+                (u.nombre_rol || '').toLowerCase().includes(term)
             )
         })
     }, [usuarios, searchTerm, filtroEstado, filtroRol])
@@ -127,7 +127,7 @@ export default function UsuariosPage() {
             numero_documento: '',
             numero_celular: '',
             direccion: '',
-            id_rol: roles[0] ? String(roles[0].id) : '',
+            id_rol: roles[0] ? String(roles[0].id_rol) : '',
         })
         setUserModalOpen(true)
     }
@@ -141,7 +141,7 @@ export default function UsuariosPage() {
             numero_documento: usr.numero_documento || '',
             numero_celular: usr.numero_celular || '',
             direccion: usr.direccion || '',
-            id_rol: usr.rol?.id ? String(usr.rol.id) : '',
+            id_rol: usr.rol?.id_rol ? String(usr.rol.id_rol) : '',
         })
         setUserModalOpen(true)
     }
@@ -151,15 +151,15 @@ export default function UsuariosPage() {
         setSaving(true)
         try {
             if (editingUser) {
-                await updateUsuario(editingUser.id, {
+                await updateUsuario(editingUser.id_usuario, {
                     nombre: form.nombre,
-                    email: form.email,
+                    correo: form.email,
                     numero_documento: form.numero_documento,
                     numero_celular: form.numero_celular,
                     direccion: form.direccion,
                 })
-                if (form.id_rol && Number(form.id_rol) !== editingUser.rol?.id) {
-                    await assignUsuarioRol(editingUser.id, Number(form.id_rol))
+                if (form.id_rol && Number(form.id_rol) !== editingUser.rol?.id_rol) {
+                    await assignUsuarioRol(editingUser.id_usuario, Number(form.id_rol))
                 }
                 showToast('ok', `Usuario "${form.nombre}" actualizado correctamente.`)
             } else {
@@ -170,7 +170,7 @@ export default function UsuariosPage() {
                 }
                 await createUsuario({
                     nombre: form.nombre,
-                    email: form.email,
+                    correo: form.email,
                     password: form.password,
                     numero_documento: form.numero_documento,
                     numero_celular: form.numero_celular,
@@ -191,9 +191,9 @@ export default function UsuariosPage() {
     const handleToggleEstado = async (usr: UsuarioItem) => {
         const nextEstado = !usr.estado
         try {
-            await toggleUsuarioEstado(usr.id, nextEstado)
+            await toggleUsuarioEstado(usr.id_usuario, nextEstado)
             setUsuarios((prev) =>
-                prev.map((u) => (u.id === usr.id ? { ...u, estado: nextEstado } : u))
+                prev.map((u) => (u.id_usuario === usr.id_usuario ? { ...u, estado: nextEstado } : u))
             )
             showToast(
                 'ok',
@@ -217,7 +217,7 @@ export default function UsuariosPage() {
         }
         setSaving(true)
         try {
-            await resetUsuarioPassword(passwordModalUser.id, newPassword)
+            await resetUsuarioPassword(passwordModalUser.id_usuario, newPassword)
             showToast('ok', `Contraseña de "${passwordModalUser.nombre}" restablecida.`)
             setPasswordModalUser(null)
             setNewPassword('')
@@ -333,7 +333,7 @@ export default function UsuariosPage() {
                 >
                     <option value="">Todos los roles</option>
                     {roles.map((r) => (
-                        <option key={r.id} value={r.id}>
+                        <option key={r.id_rol} value={r.id_rol}>
                             {r.nombre}
                         </option>
                     ))}
@@ -410,7 +410,7 @@ export default function UsuariosPage() {
                                             <td className="py-3.5 px-4">
                                                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-purple-500/15 text-purple-300 border border-purple-500/30">
                                                     <Shield className="h-3 w-3" />
-                                                    <span>{usr.rol?.nombre || 'Sin rol'}</span>
+                                                    <span>{usr.nombre_rol || 'Sin rol'}</span>
                                                 </span>
                                             </td>
 
@@ -579,7 +579,7 @@ export default function UsuariosPage() {
                                     >
                                         <option value="">Seleccionar rol</option>
                                         {roles.map((r) => (
-                                            <option key={r.id} value={r.id}>
+                                            <option key={r.id_rol} value={r.id_rol}>
                                                 {r.nombre}
                                             </option>
                                         ))}

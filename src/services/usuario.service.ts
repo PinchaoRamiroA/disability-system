@@ -2,6 +2,7 @@ import { apiClient } from '@/lib/api/axios'
 import type { User } from '@/contracts/auth'
 
 export interface UsuarioItem extends User {
+    id_usuario: number
     nombre_rol?: string | null
     ultimo_acceso?: string | null
     updated_at?: string | null
@@ -25,7 +26,7 @@ export interface UsuariosListResponse {
 
 export interface CreateUsuarioPayload {
     nombre: string
-    email: string
+    correo: string
     password: string
     numero_documento: string
     numero_celular: string
@@ -35,7 +36,7 @@ export interface CreateUsuarioPayload {
 
 export interface UpdateUsuarioPayload {
     nombre?: string
-    email?: string
+    correo?: string
     numero_documento?: string
     numero_celular?: string
     direccion?: string

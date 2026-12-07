@@ -25,7 +25,8 @@ export const RefreshTokenRequestSchema = z.object({
 export type RefreshTokenRequest = z.infer<typeof RefreshTokenRequestSchema>;
 
 export const RolSchema = z.object({
-  id: z.number(),
+  id: z.number().optional(),
+  id_rol: z.number(),
   nombre: z.string(),
   permisos: z.array(z.string()),
 });
