@@ -76,7 +76,7 @@ export default function RolesPage() {
     }, [])
 
     const selectRol = useCallback((rol: RolItem) => {
-        setSelectedRolId(rol.id_rol)
+        setSelectedRolId(rol.id_rol || null)
         setEditedNombre(rol.nombre)
         setEditedPermisos(Array.isArray(rol.permisos) ? [...rol.permisos] : [])
     }, [])
@@ -104,7 +104,7 @@ export default function RolesPage() {
                 if (!isMounted) return
                 setRoles(list)
                 if (list.length > 0) {
-                    setSelectedRolId(list[0].id_rol)
+                    setSelectedRolId(list[0].id_rol || null)
                     setEditedNombre(list[0].nombre)
                     setEditedPermisos(
                         Array.isArray(list[0].permisos) ? [...list[0].permisos] : []
@@ -154,7 +154,7 @@ export default function RolesPage() {
         if (!selectedRol) return
         setSaving(true)
         try {
-            const updated = await updateRol(selectedRol.id_rol, {
+            const updated = await updateRol(selectedRol.id_rol || 0, {
                 nombre: editedNombre.trim() || selectedRol.nombre,
                 permisos: editedPermisos,
             })
@@ -200,7 +200,7 @@ export default function RolesPage() {
         if (!selectedRol) return
         setSaving(true)
         try {
-            await deleteRol(selectedRol.id_rol)
+            await deleteRol(selectedRol.id_rol || 0)
             const remaining = roles.filter((r) => r.id_rol !== selectedRol.id_rol)
             setRoles(remaining)
             if (remaining.length > 0) {
