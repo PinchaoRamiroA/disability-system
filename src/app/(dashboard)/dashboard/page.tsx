@@ -9,17 +9,32 @@ import {
 } from 'lucide-react'
 import { getIncapacidades } from '@/services/incapacidad.service'
 import { getUsuarios } from '@/services/usuario.service'
+import {
+    getEstadisticasCartera,
+    getResumenEntidad,
+    getCarteraVencida,
+    getAlertasVencimiento,
+    type EstadisticasCarteraData,
+    type ResumenEntidadData,
+    type AlertaVencimientoData,
+} from '@/services/cartera.service'
 import type { Incapacidad } from '@/contracts/incapacidades'
+import type { Pago } from '@/contracts/cobros'
 import type { User } from '@/contracts/auth'
 import { DashboardKPICards } from '@/components/dashboard/DashboardKPICards'
 import { DashboardPieChart } from '@/components/dashboard/DashboardPieChart'
 import { DashboardBarChart } from '@/components/dashboard/DashboardBarChart'
 import { DashboardAlertCards } from '@/components/dashboard/DashboardAlertCards'
 import { DashboardRecentTable } from '@/components/dashboard/DashboardRecentTable'
+import { DashboardCarteraSection } from '@/components/dashboard/DashboardCarteraSection'
 
 export default function DashboardPage() {
     const [incapacidades, setIncapacidades] = useState<Incapacidad[]>([])
     const [usuariosMap, setUsuariosMap] = useState<Map<number, User>>(new Map())
+    const [estadisticasCartera, setEstadisticasCartera] = useState<EstadisticasCarteraData | null>(null)
+    const [resumenEntidades, setResumenEntidades] = useState<ResumenEntidadData[]>([])
+    const [carteraVencida, setCarteraVencida] = useState<Pago[]>([])
+    const [alertasVencimiento, setAlertasVencimiento] = useState<AlertaVencimientoData[]>([])
     const [isLoading, setIsLoading] = useState(true)
     const [isRefreshing, setIsRefreshing] = useState(false)
     const [refreshTrigger, setRefreshTrigger] = useState(0)
@@ -31,8 +46,12 @@ export default function DashboardPage() {
         Promise.all([
             getIncapacidades({ limit: 150 }),
             getUsuarios({ limit: 150 }),
+            getEstadisticasCartera(),
+            getResumenEntidad(),
+            getCarteraVencida(),
+            getAlertasVencimiento(),
         ])
-            .then(([incRes, usersRes]) => {
+            .then(([incRes, usersRes, statsRes, resumenRes, vencidaRes, alertasRes]) => {
                 if (!isMounted) return
 
                 const items = incRes?.items || []
@@ -43,6 +62,11 @@ export default function DashboardPage() {
                     usrMap.set(u.id, u)
                 })
                 setUsuariosMap(usrMap)
+
+                setEstadisticasCartera(statsRes)
+                setResumenEntidades(resumenRes || [])
+                setCarteraVencida(vencidaRes || [])
+                setAlertasVencimiento(alertasRes || [])
 
                 setIsLoading(false)
                 setIsRefreshing(false)
@@ -248,6 +272,15 @@ export default function DashboardPage() {
                 casosMasDe90Dias={alertMetrics.casosMasDe90Dias}
                 pagosRetrasados={alertMetrics.pagosRetrasados}
                 casosJuridicos={alertMetrics.casosJuridicos}
+                isLoading={isLoading}
+            />
+
+            {/* 7.2 Estadísticas de Cartera */}
+            <DashboardCarteraSection
+                estadisticas={estadisticasCartera}
+                resumenEntidades={resumenEntidades}
+                carteraVencida={carteraVencida}
+                alertasVencimiento={alertasVencimiento}
                 isLoading={isLoading}
             />
 

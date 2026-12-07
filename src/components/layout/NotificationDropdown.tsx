@@ -208,6 +208,14 @@ export function NotificationDropdown() {
                                         onClick={() => {
                                             if (!notif.leida) {
                                                 markNotificationAsRead(notif.id_notificacion)
+                                                setNotificaciones((prev) =>
+                                                    prev.map((n) =>
+                                                        n.id_notificacion === notif.id_notificacion
+                                                            ? { ...n, leida: true }
+                                                            : n
+                                                    )
+                                                )
+                                                setUnreadCount((prev) => Math.max(0, prev - 1))
                                             }
                                             setIsOpen(false)
                                         }}

@@ -9,9 +9,11 @@ export interface EstadisticasCarteraData {
     total_valor_cartera: string
     total_valor_cobrado: string
     total_valor_pendiente: string
+    total_valor_vencido: string
     pagos_pendientes: number
     pagos_vencidos: number
     seguimientos_pendientes: number
+    promedio_dias_pago: number
 }
 
 export interface ResumenEntidadData {
@@ -36,8 +38,10 @@ export interface AlertaVencimientoData {
     tipo_alerta: string
     fecha_vencimiento: string
     dias_restantes: number
+    dias_vencidos: number
     prioridad: string
     mensaje: string
+    valor_aproximado: string | null
 }
 
 export interface CasoJuridicoItem {
@@ -79,16 +83,28 @@ export async function getEstadisticasCartera(): Promise<EstadisticasCarteraData>
         }>('/cartera/estadisticas')
 
         const d = response.data?.data || {}
+        const valorCobrado = Number(d.TotalValorCobrado ?? d.total_valor_cobrado ?? d.total_pagado ?? 0)
+        const valorPendiente = Number(d.TotalValorPendiente ?? d.total_valor_pendiente ?? d.total_pendiente ?? 0)
+        const valorVencido = Number(d.TotalValorVencido ?? d.total_valor_vencido ?? d.total_vencido ?? 0)
+        const valorCartera = Number(
+            d.TotalValorCartera ?? d.total_valor_cartera ?? valorCobrado + valorPendiente + valorVencido
+        )
 
         return {
-            total_incapacidades: Number(d.TotalIncapacidades ?? d.total_incapacidades ?? 0),
-            incapacidades_activas: Number(d.IncapacidadesActivas ?? d.incapacidades_activas ?? 0),
-            total_valor_cartera: String(d.TotalValorCartera ?? d.total_valor_cartera ?? '0'),
-            total_valor_cobrado: String(d.TotalValorCobrado ?? d.total_valor_cobrado ?? '0'),
-            total_valor_pendiente: String(d.TotalValorPendiente ?? d.total_valor_pendiente ?? '0'),
+            total_incapacidades: Number(
+                d.TotalIncapacidades ?? d.total_incapacidades ?? d.cantidad_incapacidades_activas ?? 0
+            ),
+            incapacidades_activas: Number(
+                d.IncapacidadesActivas ?? d.incapacidades_activas ?? d.cantidad_incapacidades_activas ?? 0
+            ),
+            total_valor_cartera: String(valorCartera),
+            total_valor_cobrado: String(valorCobrado),
+            total_valor_pendiente: String(valorPendiente),
+            total_valor_vencido: String(valorVencido),
             pagos_pendientes: Number(d.PagosPendientes ?? d.pagos_pendientes ?? 0),
             pagos_vencidos: Number(d.PagosVencidos ?? d.pagos_vencidos ?? 0),
             seguimientos_pendientes: Number(d.SeguimientosPendientes ?? d.seguimientos_pendientes ?? 0),
+            promedio_dias_pago: Number(d.PromedioDiasPago ?? d.promedio_dias_pago ?? 0),
         }
     } catch (error) {
         console.error('Error al obtener estadísticas de cartera:', error)
@@ -98,9 +114,11 @@ export async function getEstadisticasCartera(): Promise<EstadisticasCarteraData>
             total_valor_cartera: '0',
             total_valor_cobrado: '0',
             total_valor_pendiente: '0',
+            total_valor_vencido: '0',
             pagos_pendientes: 0,
             pagos_vencidos: 0,
             seguimientos_pendientes: 0,
+            promedio_dias_pago: 0,
         }
     }
 }
@@ -143,10 +161,60 @@ export async function getAlertasVencimiento(
     try {
         const response = await apiClient.get<{
             success: boolean
-            data: AlertaVencimientoData[]
+            data: Array<Record<string, unknown>> | { items?: Array<Record<string, unknown>> }
         }>('/cartera/alertas-vencimiento', { params: { dias_minimos: diasMinimos } })
 
-        return Array.isArray(response.data?.data) ? response.data.data : []
+        const raw = response.data?.data
+        const list = Array.isArray(raw)
+            ? raw
+            : Array.isArray(raw?.items)
+              ? raw.items
+              : []
+
+        return list.map((item) => {
+            const nestedInc = item.incapacidad as Record<string, unknown> | undefined
+            const idIncapacidad = Number(
+                item.id_incapacidad ?? nestedInc?.id ?? nestedInc?.id_incapacidad ?? 0
+            )
+            const titulo = String(
+                nestedInc?.titulo ?? item.titulo ?? `Incapacidad #${idIncapacidad}`
+            )
+            const diasVencidos = Number(item.dias_vencidos ?? 0)
+            const diasRestantes =
+                item.dias_restantes !== undefined
+                    ? Number(item.dias_restantes)
+                    : -diasVencidos
+
+            const rawPrioridad = String(item.prioridad ?? '').toLowerCase()
+            let prioridad = rawPrioridad
+            if (!prioridad) {
+                if (diasVencidos > 15 || diasRestantes <= 2) prioridad = 'alta'
+                else if (diasVencidos > 0 || diasRestantes <= 7) prioridad = 'media'
+                else prioridad = 'baja'
+            }
+
+            return {
+                id_incapacidad: idIncapacidad,
+                incapacidad: {
+                    id: idIncapacidad,
+                    titulo,
+                },
+                nombre_entidad: String(item.nombre_entidad ?? item.entidad ?? 'Entidad'),
+                tipo_alerta: String(item.tipo_alerta ?? 'pago_vencido'),
+                fecha_vencimiento: String(item.fecha_vencimiento ?? item.fecha_fin ?? ''),
+                dias_restantes: diasRestantes,
+                dias_vencidos: diasVencidos,
+                prioridad,
+                mensaje: String(
+                    item.mensaje ??
+                        (diasVencidos > 0
+                            ? `Vencida hace ${diasVencidos} días`
+                            : `Vence en ${Math.max(0, diasRestantes)} días`)
+                ),
+                valor_aproximado:
+                    item.valor_aproximado != null ? String(item.valor_aproximado) : null,
+            }
+        })
     } catch (error) {
         console.error('Error al obtener alertas de cartera:', error)
         return []
@@ -160,10 +228,13 @@ export async function getCarteraVencida(): Promise<Pago[]> {
     try {
         const response = await apiClient.get<{
             success: boolean
-            data: Pago[]
+            data: Pago[] | { items?: Pago[] }
         }>('/cartera/vencida')
 
-        return Array.isArray(response.data?.data) ? response.data.data : []
+        const raw = response.data?.data
+        if (Array.isArray(raw)) return raw
+        if (raw && typeof raw === 'object' && Array.isArray(raw.items)) return raw.items
+        return []
     } catch (error) {
         console.error('Error al obtener cartera vencida:', error)
         return []

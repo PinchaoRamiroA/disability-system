@@ -147,26 +147,26 @@ Sistema de Gestión de Incapacidades (Disability Management System)
 - [x] 7.1.6 Tabla últimas incapacidades
 
 #### 7.2 Estadísticas de Cartera
-- [ ] 7.2.1 Integrar GET /cartera/estadisticas
-- [ ] 7.2.2 Integrar GET /cartera/resumen-entidad
-- [ ] 7.2.3 Integrar GET /cartera/vencida
-- [ ] 7.2.4 Integrar GET /cartera/alertas-vencimiento
+- [x] 7.2.1 Integrar GET /cartera/estadisticas
+- [x] 7.2.2 Integrar GET /cartera/resumen-entidad
+- [x] 7.2.3 Integrar GET /cartera/vencida
+- [x] 7.2.4 Integrar GET /cartera/alertas-vencimiento
 
 ---
 
 ### 🟠 PRIORIDAD 8 - ALERTAS Y NOTIFICACIONES (Semana 5)
 
 #### 8.1 Centro de Alertas
-- [ ] 8.1.1 Crear página /alertas
-- [ ] 8.1.2 Tipos: documentos faltantes, pago vencido, transcripción próxima, >90 días
-- [ ] 8.1.3 Cards tipo Trello con prioridades (🔴 alta, 🟡 media, 🟢 baja)
-- [ ] 8.1.4 Integrar GET /cartera/alertas-vencimiento
+- [x] 8.1.1 Crear página /alertas
+- [x] 8.1.2 Tipos: documentos faltantes, pago vencido, transcripción próxima, >90 días
+- [x] 8.1.3 Cards tipo Trello con prioridades (🔴 alta, 🟡 media, 🟢 baja)
+- [x] 8.1.4 Integrar GET /cartera/alertas-vencimiento
 
 #### 8.2 Notificaciones
-- [ ] 8.2.1 Integrar GET /notificaciones
-- [ ] 8.2.2 Badge en header con count de no leídas
-- [ ] 8.2.3 PATCH /notificaciones/{id}/leida
-- [ ] 8.2.4 PATCH /notificaciones/marcar-todas-leidas
+- [x] 8.2.1 Integrar GET /notificaciones
+- [x] 8.2.2 Badge en header con count de no leídas
+- [x] 8.2.3 PATCH /notificaciones/{id}/leida
+- [x] 8.2.4 PATCH /notificaciones/marcar-todas-leidas
 
 ---
 
